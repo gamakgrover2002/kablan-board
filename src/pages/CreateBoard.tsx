@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -36,6 +36,28 @@ const CreateBoard: React.FC = () => {
   const [boardName, setBoardName] = useState("");
   const [boardKey, setBoardKey] = useState("");
   const [description, setDescription] = useState("");
+
+
+  const handleDragEnd = (e: React.DragEvent<HTMLDivElement>) => {
+    const draggedElement = e.currentTarget;
+    const parent = draggedElement.parentElement;
+
+    if (!parent) return;
+
+    const children = Array.from(parent.children);
+    const draggedIndex = children.indexOf(draggedElement);
+    const targetIndex = children.findIndex(
+      (child) => child === document.elementFromPoint(e.clientX, e.clientY)
+    );
+
+    if (targetIndex === -1 || draggedIndex === targetIndex) return;
+
+    const updatedProcess = [...process];
+    const [movedStage] = updatedProcess.splice(draggedIndex, 1);
+    updatedProcess.splice(targetIndex, 0, movedStage);
+
+    setProcess(updatedProcess);
+  }
 
   const [process, setProcess] = useState<ProcessStage[]>([
     {
@@ -205,9 +227,11 @@ const CreateBoard: React.FC = () => {
             </div>
 
             {/* STAGES */}
-            <div className="space-y-3">
+            <div className="space-y-3" >
               {process.map((stage, index) => (
                 <div
+                  onDragEnd={handleDragEnd}
+                  draggable
                   key={stage.id}
                   className="bg-slate-800/70 border border-slate-700 rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3"
                 >
@@ -292,7 +316,7 @@ const CreateBoard: React.FC = () => {
           onClick={handleCreateBoard}
           className="mt-6 w-full py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm sm:text-base transition shadow-xl shadow-indigo-600/30"
         >
-          Dispatch & Create Board in Redux Store
+           Create Board 
         </button>
       </div>
     </div>
