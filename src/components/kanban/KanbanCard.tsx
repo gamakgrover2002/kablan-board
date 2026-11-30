@@ -25,9 +25,10 @@ const tagStyles: Record<string, string> = {
 
 interface KanbanCardProps {
   card: BoardCard;
+  onDragEnd?: (event: React.DragEvent<HTMLDivElement>, cardId: string) => void;
 }
 
-const KanbanCard: React.FC<KanbanCardProps> = ({ card }) => {
+const KanbanCard: React.FC<KanbanCardProps> = ({ onDragEnd,card }) => {
   const dispatch = useAppDispatch();
 
   const priorityInfo = priorityStyles[card.priority] || priorityStyles.medium;
