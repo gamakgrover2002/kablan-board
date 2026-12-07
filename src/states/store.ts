@@ -1,21 +1,37 @@
-import { configureStore } from "@reduxjs/toolkit";
+import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
+import {
+  persistStore,
+  persistReducer,
+} from "redux-persist";
+import storage from "redux-persist/lib/storage";
 import boardReducer from "./board/boardSlice";
 import filterReducer from "./filter/filterSlice";
 import uiReducer from "./ui/uiSlice";
 
-export const store = configureStore({
-  reducer: {
-    board: boardReducer,
-    filter: filterReducer,
-    ui: uiReducer,
-  },
+const rootReducer = combineReducers({
+  board: boardReducer,
+  filter: filterReducer,
+  ui: uiReducer,
 });
 
-export type RootState = ReturnType<typeof store.getState>;
+const persistConfig = {
+  key: "root",
+  storage,
+  whitelist: ["board"], // only persist what you need
+};
+
+const persistedReducer = persistReducer(persistConfig, rootReducer);
+
+export const store = configureStore({
+  reducer: persistedReducer,
+});
+
+export const persistor = persistStore(store);
+
+export type RootState = ReturnType<typeof rootReducer>;
 export type AppDispatch = typeof store.dispatch;
 
-// Custom typed hooks for use throughout the application
 export const useAppDispatch: () => AppDispatch = useDispatch;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
 
