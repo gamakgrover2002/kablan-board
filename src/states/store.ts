@@ -8,6 +8,7 @@ import storage from "redux-persist/lib/storage";
 import boardReducer from "./board/boardSlice";
 import filterReducer from "./filter/filterSlice";
 import uiReducer from "./ui/uiSlice";
+import { FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER } from "redux-persist";
 
 const rootReducer = combineReducers({
   board: boardReducer,
@@ -25,6 +26,12 @@ const persistedReducer = persistReducer(persistConfig, rootReducer);
 
 export const store = configureStore({
   reducer: persistedReducer,
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({
+      serializableCheck: {
+        ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+      },
+    }),
 });
 
 export const persistor = persistStore(store);
