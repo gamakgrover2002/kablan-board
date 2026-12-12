@@ -4,7 +4,7 @@ import {
   persistStore,
   persistReducer,
 } from "redux-persist";
-import storage from "redux-persist/lib/storage";
+import storage from "./storage";
 import boardReducer from "./board/boardSlice";
 import filterReducer from "./filter/filterSlice";
 import uiReducer from "./ui/uiSlice";
