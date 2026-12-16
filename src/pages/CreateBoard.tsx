@@ -8,7 +8,7 @@ import {
   ArrowRight,
   ArrowLeft,
 } from "lucide-react";
-import { useAppDispatch } from "@/states/store";
+import { persistor, useAppDispatch } from "@/states/store";
 import { addBoard } from "@/states/board/boardSlice";
 
 /* ---------- TYPES ---------- */
@@ -108,7 +108,7 @@ const CreateBoard: React.FC = () => {
   };
 
   /* ---------- SUBMIT TO REDUX ---------- */
-  const handleCreateBoard = () => {
+  const handleCreateBoard = async () => {
     if (!boardName.trim()) {
       alert("Please enter a Board Name.");
       return;
@@ -130,8 +130,13 @@ const CreateBoard: React.FC = () => {
       })
     );
 
-    // Navigate to board view
-    navigate("/");
+    try {
+      await persistor.flush();
+      navigate("/");
+    } catch (error) {
+      console.error("Failed to persist the new board.", error);
+      alert("The board was created but could not be saved. Please try again.");
+    }
   };
 
   return (

@@ -19,7 +19,7 @@ const rootReducer = combineReducers({
 const persistConfig = {
   key: "root",
   storage,
-  whitelist: ["board"], // only persist what you need
+  whitelist: ["board"],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
